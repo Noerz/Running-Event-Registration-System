@@ -7,7 +7,6 @@ use App\Services\ObjectStorage\FileGatorAdapter;
 use App\Services\ObjectStorage\FileGatorService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
-use Illuminate\Mail\Events\MessageSendingFailed;
 use Illuminate\Mail\Events\MessageSent;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -85,15 +84,14 @@ class AppServiceProvider extends ServiceProvider
 
         // Audit sederhana pengiriman email notifikasi.
         Event::listen(MessageSent::class, function (MessageSent $event) {
-            Log::info('Email terkirim.', [
-                'subject' => $event->message?->getSubject(),
-                'to' => array_keys($event->sentTo ?? []),
-            ]);
-        });
+            $to = array_map(
+                fn ($address) => $address->getAddress(),
+                $event->message->getTo(),
+            );
 
-        Event::listen(MessageSendingFailed::class, function (MessageSendingFailed $event) {
-            Log::error('Email gagal terkirim.', [
-                'subject' => $event->message?->getSubject(),
+            Log::info('Email terkirim.', [
+                'subject' => $event->message->getSubject(),
+                'to' => $to,
             ]);
         });
     }

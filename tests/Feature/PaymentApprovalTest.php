@@ -258,4 +258,19 @@ class PaymentApprovalTest extends TestCase
         $this->assertSame(2, $category->fresh()->nextBibSequence());
         $this->assertSame('10K-0002', $category->fresh()->formatBibNumber($category->fresh()->nextBibSequence()));
     }
+
+    public function test_mailable_failed_hook_records_activity_log(): void
+    {
+        $event = $this->createOpenEvent();
+        $category = $event->raceCategories->firstWhere('code', '5K');
+        $participant = $this->createPendingParticipant($event, $category);
+
+        $mailable = new RegistrationConfirmedMail($participant);
+        $mailable->failed(new \RuntimeException('Connection timeout'));
+
+        $this->assertDatabaseHas('activity_logs', [
+            'action' => 'email_failed',
+            'subject_id' => $participant->getKey(),
+        ]);
+    }
 }

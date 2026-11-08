@@ -236,26 +236,46 @@ Buka `http://localhost:8000`.
 
 ### Konfigurasi Email SMTP (.env)
 
-Jangan hardcode credential SMTP di source code. Contoh konfigurasi:
+Jangan hardcode credential SMTP di source code. Contoh konfigurasi untuk shared hosting / provider SMTP:
 
 ```env
 MAIL_MAILER=smtp
-MAIL_HOST=smtp.mailtrap.io      # ganti dengan provider Anda
-MAIL_PORT=2525
-MAIL_USERNAME=                  # dari dashboard provider
-MAIL_PASSWORD=                  # dari dashboard provider — jangan di-commit!
-MAIL_ENCRYPTION=tls
-MAIL_FROM_ADDRESS="noreply@runevent.test"
+MAIL_SCHEME=smtps               # 'smtps' untuk port 465 (SSL), 'smtp' untuk port 587 (TLS)
+MAIL_HOST=mail.domainanda.com   # host mail server shared hosting / provider
+MAIL_PORT=465                   # 465 (SSL) atau 587 (TLS)
+MAIL_USERNAME=noreply@domainanda.com
+MAIL_PASSWORD=rahasia-email     # jangan di-commit!
+MAIL_FROM_ADDRESS="noreply@domainanda.com"
 MAIL_FROM_NAME="${APP_NAME}"
 ```
 
-Email dikirim melalui queue (`QUEUE_CONNECTION=database`). Jalankan worker:
+#### Pengujian SMTP
+
+Verifikasi koneksi SMTP langsung dari terminal/SSH:
 
 ```bash
-php artisan queue:work
+php artisan mail:test email-anda@example.com
 ```
 
-> Saat development, `MAIL_MAILER=log` cukup untuk melihat isi email di `storage/logs/laravel.log`.
+#### Pemrosesan Antrean Email (Queue)
+
+Email konfirmasi dikirim melalui antrean (`QUEUE_CONNECTION=database`) agar proses verifikasi admin tetap cepat dan tidak terhambat latensi SMTP.
+
+- **Development / VPS**:
+  ```bash
+  php artisan queue:work
+  ```
+- **Shared Hosting (cPanel)** tanpa supervisor/daemon:
+  Tambahkan satu entri **Cron Job** di cPanel yang berjalan setiap menit:
+  ```bash
+  * * * * * cd /home/username/path-to-app && php artisan schedule:run >> /dev/null 2>&1
+  ```
+  Scheduler Laravel otomatis menjalankan `queue:work --stop-when-empty --max-time=50` setiap menit untuk mengosongkan antrean email.
+
+> **Catatan Shared Hosting:**
+> 1. Pastikan record **SPF**, **DKIM**, dan **DMARC** pada DNS domain Anda sudah terkonfigurasi di cPanel agar email tidak masuk folder spam atau ditolak oleh Gmail/Yahoo.
+> 2. Perhatikan batasan kuota pengiriman email per jam (*hourly email limit*) dari penyedia shared hosting Anda.
+> 3. Saat development lokal, gunakan `MAIL_MAILER=log` untuk melihat isi email di `storage/logs/laravel.log`.
 
 ### Akun Admin Default (development)
 
@@ -297,11 +317,11 @@ PAYMENT_PROOF_MAX_KB=2048   # batas ukuran bukti pembayaran (KB)
 
 # --- SMTP (lihat bagian 4) ---
 MAIL_MAILER=smtp
-MAIL_HOST=
-MAIL_PORT=587
-MAIL_USERNAME=
+MAIL_SCHEME=smtps
+MAIL_HOST=mail.example.com
+MAIL_PORT=465
+MAIL_USERNAME=noreply@example.com
 MAIL_PASSWORD=
-MAIL_ENCRYPTION=tls
 MAIL_FROM_ADDRESS="noreply@example.com"
 MAIL_FROM_NAME="${APP_NAME}"
 ```

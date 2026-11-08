@@ -13,3 +13,9 @@ Artisan::command('inspire', function () {
 Schedule::command('participants:expire-pending')
     ->daily()
     ->environments(['production', 'staging']);
+
+// Pemrosesan antrean email & job pada shared hosting tanpa supervisor daemon.
+// Dijalankan via cPanel cron (* * * * * php artisan schedule:run).
+Schedule::command('queue:work --stop-when-empty --max-time=50')
+    ->everyMinute()
+    ->withoutOverlapping();
