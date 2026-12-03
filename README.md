@@ -450,10 +450,16 @@ Test mencakup (131 test):
 
 1. Ganti semua credential default (admin, database, SMTP).
 2. Set `APP_DEBUG=false`, `APP_ENV=production`, `APP_URL` sesuai domain.
-3. Jalankan `php artisan config:cache && php artisan route:cache && php artisan view:cache`.
-4. Jalankan queue worker via supervisor/systemd: `php artisan queue:work --tries=3`.
-5. Daftarkan cron `php artisan schedule:run` tiap menit agar sinkronisasi bukti pembayaran berjalan.
-6. Backup `storage/app/private/payment-proofs/` bersama database; file di sana adalah salinan
+3. Set `APP_TIMEZONE=Asia/Jakarta`. Tanpa ini jam aplikasi mengikuti default `UTC` (selisih 7 jam).
+4. Set `LOG_STACK=daily` (rotasi, `LOG_DAILY_DAYS` default 14) dan `LOG_LEVEL=warning`.
+   `LOG_STACK=single` membuat `storage/logs/laravel.log` tumbuh tanpa batas sampai disk penuh.
+5. Biarkan `FILESYSTEM_DISK=local`. Disk default app bukan tempat bukti pembayaran; seluruh kode
+   bukti pembayaran memakai disk eksplisit (`PAYMENT_PROOF_REMOTE_DISK`/`PAYMENT_PROOF_LOCAL_DISK`).
+6. Jalankan `php artisan config:cache && php artisan route:cache && php artisan view:cache`.
+   Ulangi setiap kali `.env` berubah, kalau tidak perubahan tidak terbaca.
+7. Jalankan queue worker via supervisor/systemd: `php artisan queue:work --tries=3`.
+8. Daftarkan cron `php artisan schedule:run` tiap menit agar sinkronisasi bukti pembayaran berjalan.
+9. Backup `storage/app/private/payment-proofs/` bersama database; file di sana adalah salinan
    cadangan yang juga menampung file yang belum tersinkron ke File Aligator.
 
 ---
