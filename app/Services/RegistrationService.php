@@ -69,7 +69,7 @@ class RegistrationService
                 return $participant;
             });
         } catch (Throwable $e) {
-            $this->proofs->deleteObject($uploaded['path']);
+            $this->proofs->deleteObject($uploaded['path'], $uploaded['disk'] ?? null);
 
             throw $e;
         }

@@ -187,6 +187,7 @@ class PaymentService
                 }
 
                 $oldPath = $payment->payment_proof;
+                $oldDisk = $this->proofs->diskForPayment($payment);
 
                 $payment->update([
                     'payment_proof' => $uploaded['path'],
@@ -202,24 +203,24 @@ class PaymentService
                     'registration_status' => RegistrationStatus::Pending,
                 ])->save();
 
-                return $oldPath;
+                return ['path' => $oldPath, 'disk' => $oldDisk];
             });
         } catch (Throwable $e) {
-            $this->proofs->deleteObject($uploaded['path']);
+            $this->proofs->deleteObject($uploaded['path'], $uploaded['disk'] ?? null);
 
             throw $e;
         }
 
         if ($resubmitted === false || $resubmitted === null) {
             // Status bukan rejected: file baru tidak dipakai, bersihkan.
-            $this->proofs->deleteObject($uploaded['path']);
+            $this->proofs->deleteObject($uploaded['path'], $uploaded['disk'] ?? null);
 
             return false;
         }
 
         // Hapus bukti lama setelah penggantian tercatat sukses.
-        if (is_string($resubmitted)) {
-            $this->proofs->deleteObject($resubmitted);
+        if (is_array($resubmitted) && filled($resubmitted['path'] ?? null)) {
+            $this->proofs->deleteObject($resubmitted['path'], $resubmitted['disk'] ?? null);
         }
 
         ActivityLog::record(

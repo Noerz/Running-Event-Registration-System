@@ -27,7 +27,10 @@ class ExpirePendingRegistrations extends Command
         foreach ($expired as $participant) {
             // Hapus bukti pembayaran untuk mengosongkan storage privat.
             if ($participant->payment?->payment_proof) {
-                $proofs->deleteObject($participant->payment->payment_proof);
+                $proofs->deleteObject(
+                    $participant->payment->payment_proof,
+                    $proofs->diskForPayment($participant->payment)
+                );
             }
 
             $participant->payment?->update([

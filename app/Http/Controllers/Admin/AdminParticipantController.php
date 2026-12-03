@@ -91,11 +91,12 @@ class AdminParticipantController extends Controller
         abort_unless($participant->payment?->payment_proof, 404);
 
         $path = $participant->payment->payment_proof;
+        $disk = $proofs->diskForPayment($participant->payment);
 
         try {
             return $request->boolean('inline')
-                ? $proofs->response($path)
-                : $proofs->download($path);
+                ? $proofs->response($path, $disk)
+                : $proofs->download($path, null, $disk);
         } catch (FileNotFoundException) {
             abort(404, 'File bukti pembayaran tidak ditemukan pada storage.');
         }

@@ -17,7 +17,14 @@ return [
     'pending_expiry_days' => env('PENDING_EXPIRY_DAYS', 7),
 
     // Disk penyimpanan bukti pembayaran. Gunakan disk privat, bukan public.
+    // 'local' = storage/app/private (tanpa internet), 'object_storage' = FileGator.
+    // Ganti nilai ini kapan saja; file lama tetap dibaca dari disk asalnya karena
+    // disk per-file tercatat di kolom payment_proofs.storage_disk.
     'payment_proof_disk' => env('PAYMENT_PROOF_DISK', 'local'),
+
+    // Disk cadangan bila disk utama gagal (mis. FileGator sedang mati).
+    // Kosongkan untuk menonaktifkan fallback.
+    'payment_proof_fallback_disk' => env('PAYMENT_PROOF_FALLBACK_DISK', 'local'),
 
     // Metode pembayaran yang tersedia pada form pendaftaran.
     // Verifikasi dilakukan manual oleh admin (tanpa payment gateway).
