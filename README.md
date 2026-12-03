@@ -30,6 +30,7 @@ Aplikasi web untuk mengelola **pendaftaran peserta event lari** — dari pendaft
 - Detail peserta: personal, race, dan payment information + lihat/unduh bukti pembayaran (storage privat).
 - **Approve payment** — dalam satu transaksi: update status, generate BIB (race-safe), catat admin & waktu, kirim email via queue.
 - **Reject payment** — wajib mengisi alasan; tidak pernah menerbitkan BIB.
+- **Cetak Kartu BIB** tersedia dari halaman Peserta untuk mencetak satu peserta, pilihan beberapa peserta, atau semua hasil filter. Hanya peserta terkonfirmasi yang sudah memiliki BIB yang dapat dicetak.
 - CRUD Events (draft/open/closed/completed) & Race Categories (nama, kode, jarak, harga, kuota, status).
 - Audit log aktivitas penting ke tabel `activity_logs`.
 

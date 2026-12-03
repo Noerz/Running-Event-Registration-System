@@ -2,15 +2,18 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\RegistrationStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateParticipantRequest;
 use App\Models\ActivityLog;
+use App\Models\Event;
 use App\Models\Participant;
 use App\Models\RaceCategory;
 use App\Services\ObjectStorage\Exceptions\FileNotFoundException;
 use App\Services\PaymentProof\PaymentProofService;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -46,6 +49,87 @@ class AdminParticipantController extends Controller
             'participants' => $participants,
             'filterCategories' => $filterCategories,
         ]);
+    }
+
+    public function bibs(Request $request): View
+    {
+        $filters = $request->only(['event_id', 'category_id', 'search']);
+        $participants = $this->bibParticipantsQuery($filters)
+            ->orderBy('race_category_id')
+            ->orderBy('bib_number')
+            ->paginate(25)
+            ->withQueryString();
+
+        return view('admin.participants.bibs', [
+            'participants' => $participants,
+            'events' => Event::query()->orderByDesc('event_date')->get(),
+            'filterCategories' => RaceCategory::query()->with('event')->orderBy('event_id')->orderBy('distance')->get(),
+        ]);
+    }
+
+    public function printBibs(Request $request): View|RedirectResponse
+    {
+        $validated = $request->validate([
+            'all' => ['nullable', 'boolean'],
+            'participant_ids' => ['sometimes', 'array', 'min:1', 'max:100'],
+            'participant_ids.*' => ['integer', 'distinct', 'exists:participants,id'],
+            'event_id' => ['nullable', 'integer', 'exists:events,id'],
+            'category_id' => ['nullable', 'integer', 'exists:race_categories,id'],
+            'search' => ['nullable', 'string', 'max:120'],
+        ]);
+
+        if (! $request->boolean('all') && empty($validated['participant_ids'])) {
+            return back()
+                ->withErrors(['participant_ids' => 'Pilih minimal satu peserta untuk dicetak.'])
+                ->withInput();
+        }
+
+        $query = $this->bibParticipantsQuery($validated);
+
+        if (! $request->boolean('all')) {
+            $query->whereIn('id', $validated['participant_ids']);
+        }
+
+        $participants = $query
+            ->orderBy('race_category_id')
+            ->orderBy('bib_number')
+            ->get();
+
+        if ($participants->isEmpty()) {
+            return back()
+                ->withErrors(['participant_ids' => 'Tidak ada peserta dengan BIB yang cocok untuk dicetak.'])
+                ->withInput();
+        }
+
+        return view('admin.participants.bib-print', [
+            'participants' => $participants,
+        ]);
+    }
+
+    /**
+     * Query untuk peserta terkonfirmasi yang sudah memiliki nomor BIB.
+     *
+     * @param  array{event_id?: mixed, category_id?: mixed, search?: mixed}  $filters
+     */
+    private function bibParticipantsQuery(array $filters): Builder
+    {
+        return Participant::query()
+            ->with(['event', 'raceCategory'])
+            ->where('registration_status', RegistrationStatus::Confirmed->value)
+            ->whereNotNull('bib_number')
+            ->when(filled($filters['event_id'] ?? null), fn (Builder $query) => $query
+                ->where('event_id', $filters['event_id']))
+            ->when(filled($filters['category_id'] ?? null), fn (Builder $query) => $query
+                ->where('race_category_id', $filters['category_id']))
+            ->when(filled($filters['search'] ?? null), function (Builder $query) use ($filters) {
+                $search = '%'.trim((string) $filters['search']).'%';
+
+                $query->where(function (Builder $searchQuery) use ($search) {
+                    $searchQuery->where('full_name', 'like', $search)
+                        ->orWhere('bib_number', 'like', $search)
+                        ->orWhere('registration_code', 'like', $search);
+                });
+            });
     }
 
     public function show(Participant $participant): View

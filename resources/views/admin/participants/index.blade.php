@@ -9,6 +9,10 @@
             <h1 class="font-display text-2xl font-extrabold uppercase tracking-tight text-slate-900">Daftar Peserta</h1>
             <p class="mt-1 text-sm text-slate-500">Cari, filter, dan verifikasi pembayaran peserta.</p>
         </div>
+        <a href="{{ route('admin.participants.bibs') }}"
+            class="inline-flex min-h-10 items-center gap-2 rounded-sm bg-primary-700 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-800">
+            Cetak Kartu BIB
+        </a>
     </div>
 
     <!-- Filter & search -->
@@ -223,5 +227,4 @@
 
     <x-proof-lightbox />
 @endsection
-
 

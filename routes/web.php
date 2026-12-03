@@ -60,6 +60,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('participants', [AdminParticipantController::class, 'index'])
             ->middleware('permission:participants.view')
             ->name('participants.index');
+        Route::get('participants/bibs', [AdminParticipantController::class, 'bibs'])
+            ->middleware('permission:participants.view')
+            ->name('participants.bibs');
+        Route::post('participants/bibs/print', [AdminParticipantController::class, 'printBibs'])
+            ->middleware('permission:participants.view')
+            ->name('participants.bibs.print');
         Route::get('participants/{participant}', [AdminParticipantController::class, 'show'])
             ->middleware('permission:participants.view')
             ->name('participants.show');

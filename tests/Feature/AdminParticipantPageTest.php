@@ -2,8 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\Event;
-use App\Models\Payment;
+use App\Models\Role;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -12,7 +11,7 @@ use Tests\TestCase;
 
 class AdminParticipantPageTest extends TestCase
 {
-    use RefreshDatabase, InteractsWithRegistration;
+    use InteractsWithRegistration, RefreshDatabase;
 
     public function test_admin_can_view_participants_index_and_detail(): void
     {
@@ -111,6 +110,85 @@ class AdminParticipantPageTest extends TestCase
             ->assertSee($target->registration_code);
     }
 
+    public function test_admin_can_select_and_print_individual_bib_cards(): void
+    {
+        $admin = $this->createAdmin();
+        $event = $this->createOpenEvent();
+        $category = $event->raceCategories->firstWhere('code', '5K');
+        $participant = $this->createPendingParticipant($event, $category, [
+            'full_name' => 'Zulfa Madsudi',
+        ]);
+        $participant->update([
+            'registration_status' => 'confirmed',
+            'bib_number' => '5K-1076',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.participants.bibs'))
+            ->assertOk()
+            ->assertSee('Cetak Kartu BIB')
+            ->assertSee('Zulfa Madsudi')
+            ->assertSee('5K-1076')
+            ->assertSee('Cetak satu');
+
+        $this->actingAs($admin)
+            ->post(route('admin.participants.bibs.print'), [
+                'participant_ids' => [$participant->id],
+            ])
+            ->assertOk()
+            ->assertSee('KATAR FUN RUN')
+            ->assertSee('images/logo-160.png')
+            ->assertDontSee('Zulfa Madsudi')
+            ->assertSee('5K-1076')
+            ->assertDontSee('City Fun Run');
+    }
+
+    public function test_print_all_respects_event_and_category_filters_and_ignores_participants_without_bib(): void
+    {
+        $admin = $this->createAdmin();
+        $event = $this->createOpenEvent();
+        $category5k = $event->raceCategories->firstWhere('code', '5K');
+        $category10k = $event->raceCategories->firstWhere('code', '10K');
+
+        $match = $this->createPendingParticipant($event, $category5k, ['full_name' => 'Peserta Cocok']);
+        $match->update(['registration_status' => 'confirmed', 'bib_number' => '5K-0001']);
+
+        $otherCategory = $this->createPendingParticipant($event, $category10k, ['full_name' => 'Kategori Lain']);
+        $otherCategory->update(['registration_status' => 'confirmed', 'bib_number' => '10K-0001']);
+
+        $withoutBib = $this->createPendingParticipant($event, $category5k, ['full_name' => 'Belum Punya BIB']);
+        $withoutBib->update(['registration_status' => 'confirmed']);
+
+        $this->actingAs($admin)
+            ->post(route('admin.participants.bibs.print'), [
+                'all' => '1',
+                'event_id' => $event->id,
+                'category_id' => $category5k->id,
+            ])
+            ->assertOk()
+            ->assertSee('5K-0001')
+            ->assertDontSee('Peserta Cocok')
+            ->assertDontSee('Kategori Lain')
+            ->assertDontSee('Belum Punya BIB');
+    }
+
+    public function test_bib_printing_requires_a_selection_unless_printing_all_filtered_results(): void
+    {
+        $admin = $this->createAdmin();
+
+        $this->actingAs($admin)
+            ->from(route('admin.participants.bibs'))
+            ->post(route('admin.participants.bibs.print'))
+            ->assertRedirect(route('admin.participants.bibs'))
+            ->assertSessionHasErrors('participant_ids');
+    }
+
+    public function test_bib_printing_page_requires_participant_view_permission(): void
+    {
+        $this->get(route('admin.participants.bibs'))
+            ->assertRedirect(route('admin.login'));
+    }
+
     public function test_admin_with_permission_can_delete_participant_and_cleans_up_storage(): void
     {
         Storage::fake('local');
@@ -142,7 +220,7 @@ class AdminParticipantPageTest extends TestCase
 
     public function test_admin_without_delete_permission_cannot_delete_participant(): void
     {
-        $viewer = $this->createAdminWithRole(\App\Models\Role::VIEWER);
+        $viewer = $this->createAdminWithRole(Role::VIEWER);
         $event = $this->createOpenEvent();
         $category = $event->raceCategories->firstWhere('code', '5K');
         $participant = $this->createPendingParticipant($event, $category);
@@ -173,7 +251,7 @@ class AdminParticipantPageTest extends TestCase
             ->assertOk()
             ->assertSee('Hapus Peserta');
 
-        $viewer = $this->createAdminWithRole(\App\Models\Role::VIEWER);
+        $viewer = $this->createAdminWithRole(Role::VIEWER);
         $this->actingAs($viewer)
             ->get(route('admin.participants.index'))
             ->assertOk()
