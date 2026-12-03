@@ -26,6 +26,26 @@ return [
     // Kosongkan untuk menonaktifkan fallback.
     'payment_proof_fallback_disk' => env('PAYMENT_PROOF_FALLBACK_DISK', 'local'),
 
+    // Dual storage: File Aligator sebagai storage utama, Local Storage sebagai
+    // salinan cadangan sekaligus temporary storage. Kedua disk ini selalu ditulis
+    // bersamaan; nilai di atas hanya dipakai untuk membaca record lama.
+    'payment_proof_remote_disk' => env('PAYMENT_PROOF_REMOTE_DISK', 'object_storage'),
+    'payment_proof_local_disk' => env('PAYMENT_PROOF_LOCAL_DISK', 'local'),
+
+    // Sinkronisasi background Local Storage -> File Aligator.
+    'payment_proof_sync' => [
+        // Jumlah percobaan maksimum per file sebelum status sync dianggap gagal final.
+        'max_attempts' => env('PAYMENT_PROOF_SYNC_MAX_ATTEMPTS', 8),
+        // Jeda retry (detik) exponential backoff: 60, 300, 900, 3600, 3600, ...
+        'backoff' => [60, 300, 900, 3600],
+        // Jumlah file per batch pada setiap putaran command sinkronisasi.
+        'batch_size' => env('PAYMENT_PROOF_SYNC_BATCH_SIZE', env('PAYMENT_PROOF_SYNC_BATCH', 20)),
+        // Timeout (detik) job sinkronisasi. Harus lebih kecil dari
+        // queue.connections.database.retry_after (default 90) agar job tidak
+        // diambil ulang worker lain saat masih berjalan.
+        'timeout' => env('PAYMENT_PROOF_SYNC_TIMEOUT', 60),
+    ],
+
     // Metode pembayaran yang tersedia pada form pendaftaran.
     // Verifikasi dilakukan manual oleh admin (tanpa payment gateway).
     'payment_methods' => [

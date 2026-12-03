@@ -3,18 +3,14 @@
 namespace Tests\Feature;
 
 use App\Enums\PaymentStatus;
-use App\Models\Payment;
 use App\Models\Participant;
+use App\Models\Payment;
 use App\Models\PaymentProof;
-use App\Services\PaymentProof\PaymentProofService;
-use Exception;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Storage;
-use Mockery;
 use Tests\Concerns\InteractsWithRegistration;
 use Tests\TestCase;
 
@@ -73,9 +69,12 @@ class ObjectStorageIntegrationTest extends TestCase
         Http::assertSent(fn (Request $request) => str_contains($request->url(), '/files/upload')
             && $request->hasHeader('X-API-Token', 'test-token-xyz'));
 
-        // Tidak ada file lokal yang ditulis saat disk object storage aktif.
-        Storage::fake('local');
-        $this->assertTrue(true);
+        // Dual storage: salinan lokal juga ditulis sebagai backup.
+        $this->assertSame($metadata->object_key, $metadata->local_key);
+        $this->assertSame(PaymentProof::STATUS_UPLOADED, $metadata->local_status);
+        $this->assertSame(PaymentProof::STATUS_UPLOADED, $metadata->remote_status);
+        $this->assertSame(PaymentProof::SYNC_SYNCED, $metadata->sync_status);
+        $this->assertNotNull($metadata->synced_at);
     }
 
     public function test_db_failure_cleans_up_orphaned_object_in_storage(): void

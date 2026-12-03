@@ -7,10 +7,33 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PaymentProof extends Model
 {
+    public const STATUS_PENDING = 'pending';
+
+    public const STATUS_UPLOADED = 'uploaded';
+
+    public const STATUS_FAILED = 'failed';
+
+    public const SYNC_PENDING = 'pending';
+
+    public const SYNC_SYNCING = 'syncing';
+
+    public const SYNC_SYNCED = 'synced';
+
+    public const SYNC_FAILED = 'failed';
+
     protected $fillable = [
         'payment_id',
         'storage_disk',
         'object_key',
+        'local_key',
+        'local_status',
+        'remote_key',
+        'remote_status',
+        'sync_status',
+        'sync_attempts',
+        'last_sync_attempt_at',
+        'synced_at',
+        'last_error',
         'file_name',
         'file_extension',
         'mime_type',
@@ -23,8 +46,21 @@ class PaymentProof extends Model
     {
         return [
             'file_size' => 'integer',
+            'sync_attempts' => 'integer',
+            'last_sync_attempt_at' => 'datetime',
+            'synced_at' => 'datetime',
             'metadata' => 'array',
         ];
+    }
+
+    /**
+     * Perlu sinkronisasi ketika file lokal ada tetapi belum ada di object storage.
+     */
+    public function needsSync(): bool
+    {
+        return $this->sync_status !== self::SYNC_SYNCED
+            && filled($this->local_key)
+            && $this->remote_status !== self::STATUS_UPLOADED;
     }
 
     public function payment(): BelongsTo

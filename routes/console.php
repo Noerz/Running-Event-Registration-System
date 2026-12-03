@@ -19,3 +19,10 @@ Schedule::command('participants:expire-pending')
 Schedule::command('queue:work --stop-when-empty --max-time=50')
     ->everyMinute()
     ->withoutOverlapping();
+
+// Sinkronisasi bukti pembayaran dari Local Storage ke File Aligator. Berjalan
+// hanya bila object storage terdeteksi tersedia; job yang gagal di-retry
+// dengan exponential backoff oleh queue.
+Schedule::command('payment-proofs:sync')
+    ->everyFiveMinutes()
+    ->withoutOverlapping();

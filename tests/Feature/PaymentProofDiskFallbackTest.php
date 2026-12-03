@@ -90,7 +90,7 @@ class PaymentProofDiskFallbackTest extends TestCase
         Config::set('registration.payment_proof_fallback_disk', 'local');
 
         $service = app(PaymentProofService::class);
-        $file = UploadedFile::fake()->image('bukti.jpg');
+        $file = UploadedFile::fake()->create('bukti.jpg', 100, 'image/jpeg');
 
         $uploaded = $service->uploadFile($file, 'Budi Santoso', '081234567890');
 
