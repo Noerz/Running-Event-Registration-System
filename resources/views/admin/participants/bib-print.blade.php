@@ -10,29 +10,31 @@
         .toolbar { position: sticky; top: 0; z-index: 1; display: flex; justify-content: center; gap: 12px; padding: 14px; background: #fff; border-bottom: 1px solid #cbd5e1; }
         .toolbar button, .toolbar a { border: 0; border-radius: 4px; padding: 10px 16px; background: #c90000; color: #fff; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; }
         .toolbar a { background: #475569; }
-        .sheet { display: grid; grid-template-columns: repeat(2, 92mm); justify-content: center; align-content: start; gap: 4mm; padding: 12mm; }
-        .bib-card { position: relative; display: grid; grid-template-rows: 21% 60% 19%; width: 92mm; height: 61.3mm; overflow: hidden; border: 0.45mm solid #d5d9df; border-radius: 2mm; background: #fff; box-shadow: 0 2mm 6mm rgb(15 23 42 / 14%); text-align: center; break-inside: avoid; page-break-inside: avoid; }
-        .bib-header { position: relative; display: flex; align-items: center; justify-content: center; gap: 2.5mm; overflow: hidden; background: linear-gradient(110deg, #c90000 0%, #f10b0b 58%, #ff3b22 100%); color: #fff; padding: 1mm 4mm; }
-        .bib-header::after { position: absolute; right: -2mm; bottom: -7mm; width: 32mm; height: 20mm; border: 0.45mm solid rgb(255 255 255 / 20%); border-radius: 50%; content: ''; transform: rotate(-20deg); }
-        .header-event { max-width: 78%; overflow: hidden; font-size: 11pt; font-weight: 900; line-height: 1; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
-        .brand-logo { z-index: 1; width: 16mm; height: 10mm; flex: 0 0 auto; object-fit: cover; object-position: center; filter: invert(1); mix-blend-mode: screen; }
-        .bib-main { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; background-color: #fff; background-image: radial-gradient(circle at 9% 50%, rgb(239 68 68 / 8%) 0 1px, transparent 1.5px), radial-gradient(circle at 91% 50%, rgb(239 68 68 / 8%) 0 1px, transparent 1.5px), repeating-linear-gradient(135deg, transparent 0 17px, rgb(220 38 38 / 2.5%) 18px 20px, transparent 21px 38px); background-size: 8px 8px, 8px 8px, auto; padding: 2mm 4mm; }
-        .bib-main::before { position: absolute; inset: 0; background: url('{{ asset('images/logo-160.png') }}') center / 28mm auto no-repeat; content: ''; opacity: 0.045; }
-        .bib-overline { z-index: 1; margin-bottom: 1mm; color: #9f1239; font-size: 6pt; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
-        .bib-number { z-index: 1; max-width: 100%; color: #09090b; font-size: 48pt; font-style: italic; font-weight: 1000; letter-spacing: -2.5px; line-height: 0.95; overflow-wrap: anywhere; text-shadow: 0.4mm 0.4mm 0 #e5e7eb; }
-        .bib-footer { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 3mm; overflow: hidden; background: linear-gradient(110deg, #c90000, #a90000); color: #fff; padding: 1.5mm 6mm; text-align: left; }
-        .bib-footer::before { position: absolute; top: 0; left: 0; width: 2mm; height: 100%; background: #ff8a00; content: ''; }
-        .category-name { min-width: 0; flex: 1; overflow: hidden; font-size: 13pt; font-weight: 900; line-height: 1; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
-        .category-distance { flex: 0 0 auto; border: 0.3mm solid rgb(255 255 255 / 75%); border-radius: 1mm; padding: 1mm 2mm; font-size: 11pt; font-weight: 900; line-height: 1; text-transform: uppercase; }
+        .sheet { display: flex; flex-direction: column; align-items: center; gap: 8mm; padding: 12mm; }
+        .bib-card { position: relative; display: grid; grid-template-rows: 19% 62% 19%; width: 200mm; height: 140mm; overflow: hidden; border: 0.8mm solid #d5d9df; border-radius: 3mm; background: #fff; box-shadow: 0 2mm 6mm rgb(15 23 42 / 14%); text-align: center; break-inside: avoid; page-break-inside: avoid; }
+        .bib-header { position: relative; display: flex; align-items: center; justify-content: center; gap: 6mm; overflow: hidden; background: linear-gradient(110deg, #c90000 0%, #f10b0b 58%, #ff3b22 100%); color: #fff; padding: 2mm 8mm; }
+        .bib-header::after { position: absolute; right: -5mm; bottom: -16mm; width: 70mm; height: 42mm; border: 0.8mm solid rgb(255 255 255 / 20%); border-radius: 50%; content: ''; transform: rotate(-20deg); }
+        .header-event { max-width: 78%; overflow: hidden; font-size: 24pt; font-weight: 900; line-height: 1; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+        .brand-logo { z-index: 1; width: 34mm; height: 20mm; flex: 0 0 auto; object-fit: cover; object-position: center; filter: invert(1); mix-blend-mode: screen; }
+        .bib-main { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; background-color: #fff; background-image: radial-gradient(circle at 9% 50%, rgb(239 68 68 / 8%) 0 1px, transparent 1.5px), radial-gradient(circle at 91% 50%, rgb(239 68 68 / 8%) 0 1px, transparent 1.5px), repeating-linear-gradient(135deg, transparent 0 17px, rgb(220 38 38 / 2.5%) 18px 20px, transparent 21px 38px); background-size: 8px 8px, 8px 8px, auto; padding: 4mm 10mm; }
+        .bib-main::before { position: absolute; inset: 0; background: url('{{ asset('images/logo-160.png') }}') center / 58mm auto no-repeat; content: ''; opacity: 0.045; }
+        .bib-overline { z-index: 1; margin-bottom: 2mm; color: #9f1239; font-size: 12pt; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; }
+        .bib-number { z-index: 1; max-width: 100%; color: #09090b; font-size: 112pt; font-style: italic; font-weight: 1000; letter-spacing: -4px; line-height: 0.95; overflow-wrap: anywhere; text-shadow: 0.7mm 0.7mm 0 #e5e7eb; }
+        .bib-footer { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 6mm; overflow: hidden; background: linear-gradient(110deg, #c90000, #a90000); color: #fff; padding: 3mm 14mm; text-align: left; }
+        .bib-footer::before { position: absolute; top: 0; left: 0; width: 4mm; height: 100%; background: #ff8a00; content: ''; }
+        .category-name { min-width: 0; flex: 1; overflow: hidden; font-size: 25pt; font-weight: 900; line-height: 1; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+        .category-distance { flex: 0 0 auto; border: 0.5mm solid rgb(255 255 255 / 75%); border-radius: 2mm; padding: 2mm 5mm; font-size: 21pt; font-weight: 900; line-height: 1; text-transform: uppercase; }
         @media print {
-            @page { size: A4 portrait; margin: 8mm; }
+            @page { size: A5 landscape; margin: 4mm; }
             body { background: #fff; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
             .toolbar { display: none; }
-            .sheet { grid-template-columns: repeat(2, 92mm); gap: 4mm; padding: 0; }
+            .sheet { display: block; padding: 0; }
+            .bib-card { width: 200mm; height: 140mm; margin: 0 auto; box-shadow: none; page-break-after: always; }
+            .bib-card:last-child { page-break-after: auto; }
         }
         @media screen and (max-width: 700px) {
-            .sheet { grid-template-columns: 1fr; }
-            .bib-card { width: min(92mm, 100%); margin: 0 auto; }
+            .sheet { padding: 8mm 4mm; }
+            .bib-card { width: min(200mm, 100%); height: auto; aspect-ratio: 10 / 7; margin: 0 auto; }
         }
     </style>
 </head>
